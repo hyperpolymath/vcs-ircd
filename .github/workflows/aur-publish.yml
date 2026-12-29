@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     if: vars.AUR_PUBLISH_ENABLED == 'true'
+    env:
+      AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Get version
@@ -70,7 +72,7 @@ jobs:
           EOF
       - name: Publish to AUR
         uses: KSXGitHub/github-actions-deploy-aur@v4.2.0
-        if: ${{ secrets.AUR_SSH_PRIVATE_KEY != '' }}
+        if: ${{ env.AUR_SSH_PRIVATE_KEY != '' }}
         with:
           pkgname: vext
           pkgbuild: aur/PKGBUILD
@@ -84,6 +86,8 @@ jobs:
     timeout-minutes: 15
     needs: [publish-aur]
     if: vars.AUR_PUBLISH_ENABLED == 'true'
+    env:
+      AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Get version
@@ -120,7 +124,7 @@ jobs:
           sed -i "s/^sha256sums_aarch64=.*/sha256sums_aarch64=('$AARCH64_SUM')/" PKGBUILD-bin
       - name: Publish vext-bin to AUR
         uses: KSXGitHub/github-actions-deploy-aur@v4.2.0
-        if: ${{ secrets.AUR_SSH_PRIVATE_KEY != '' }}
+        if: ${{ env.AUR_SSH_PRIVATE_KEY != '' }}
         with:
           pkgname: vext-bin
           pkgbuild: aur/PKGBUILD-bin
